@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#03303a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SoFlo Bingo</title>
+<link rel="manifest" href="static/manifest.webmanifest">
+<link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
+<script src="static/themes.js"></script>
+</head>
+<body>
+<div id="sky"></div>
+
+<!-- JOIN -->
+<section id="join" class="screen hidden">
+  <div class="join-hero">
+    <div class="logo"><span class="logo-so">SoFlo</span><span class="logo-bingo">BINGO</span></div>
+    <p class="tag">Spot it. Snap it. Claim the swamp.</p>
+  </div>
+  <form id="joinForm" class="join-card">
+    <label class="lbl">Street name</label>
+    <input id="handle" maxlength="20" autocomplete="off" autocapitalize="off" placeholder="e.g. IguanaDon" required>
+    <label class="lbl">Pick your crew</label>
+    <div id="crewPick" class="crews"></div>
+    <button class="btn big hot" type="submit">HIT THE STREETS</button>
+    <p id="joinErr" class="err"></p>
+  </form>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen hidden">
+  <header class="hud">
+    <div class="hud-left">
+      <div id="hudCrew" class="crew-dot"></div>
+      <div>
+        <div id="hudName" class="hud-name"></div>
+        <div id="hudRank" class="hud-rank"></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div id="hudHeat" class="heat" title="Heat: chain claims within 3h"></div>
+      <div id="hudXp" class="xp">0</div>
+    </div>
+    <div class="xpbar"><div id="xpFill"></div></div>
+  </header>
+
+  <main id="views">
+    <div id="v-card" class="view">
+      <div id="demoBanner" class="demo hidden">DEMO MODE: no API key, the referee approves everything.</div>
+      <div id="bounty" class="bounty"></div>
+      <div class="grid-head"><span>S</span><span>O</span><span>F</span><span>L</span><span>O</span></div>
+      <div id="grid" class="grid"></div>
+      <div class="card-foot">
+        <span id="cardStat"></span>
+        <button id="redeal" class="btn small ghost hidden">Deal new card</button>
+      </div>
+    </div>
+    <div id="v-feed" class="view hidden">
+      <h2 class="gazette">The Swamp Gazette</h2>
+      <div id="feed"></div>
+      <button id="more" class="btn ghost wide hidden">Load more</button>
+    </div>
+    <div id="v-ranks" class="view hidden">
+      <h2 class="sect">Crew War</h2>
+      <div id="crewWar"></div>
+      <h2 class="sect">Hot this week</h2>
+      <ol id="week" class="board"></ol>
+      <h2 class="sect">All-time legends</h2>
+      <ol id="board" class="board"></ol>
+    </div>
+    <div id="v-log" class="view hidden">
+      <h2 class="sect">Swamp Log <small id="logCount"></small></h2>
+      <div id="log" class="log"></div>
+    </div>
+    <div id="v-me" class="view hidden">
+      <div id="meCard" class="me-card"></div>
+      <h2 class="sect">Theme</h2>
+      <div id="themes" class="themes"></div>
+      <h2 class="sect">Your catches</h2>
+      <div id="myPosts" class="thumbs"></div>
+      <h2 class="sect">How to play</h2>
+      <ul class="rules">
+        <li>Tap a square, snap the thing, the AI referee checks it.</li>
+        <li>Rarer squares pay more. <b>Florida Score</b> (1–10) multiplies your points.</li>
+        <li>Chain claims within 3 hours to build <b>Heat</b> ★ (up to +75%).</li>
+        <li>Line = <b>+1000</b>. Whole card = <b>+5000</b>. Daily bounty pays <b>×2</b>.</li>
+        <li>First in the state to log a sighting: <b>Pioneer +250</b>.</li>
+        <li>Every 🤙 Respect from the community: <b>+10</b>. Three 🚩 sus flags and the catch is struck.</li>
+        <li>Be cool: keep your distance from wildlife, don't feed gators, no close-ups of strangers.</li>
+      </ul>
+      <button id="logout" class="btn ghost wide">Switch player on this phone</button>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button data-v="card" class="on"><i>🎯</i>Card</button>
+    <button data-v="feed"><i>📰</i>Feed</button>
+    <button data-v="ranks"><i>🏆</i>Ranks</button>
+    <button data-v="log"><i>📓</i>Log</button>
+    <button data-v="me"><i>😎</i>Me</button>
+  </nav>
+</section>
+
+<!-- square sheet -->
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-panel">
+    <button class="x" data-close>✕</button>
+    <div id="sheetBody"></div>
+    <div id="sheetActions" class="sheet-actions">
+      <label class="btn big hot snap">📸 SNAP IT<input id="camIn" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="btn ghost wide">From camera roll<input id="rollIn" type="file" accept="image/*" hidden></label>
+    </div>
+    <div id="preview" class="preview hidden">
+      <img id="previewImg" alt="">
+      <button id="submitShot" class="btn big hot">SEND TO THE REF</button>
+      <button id="retake" class="btn ghost wide">Retake</button>
+    </div>
+  </div>
+</div>
+
+<!-- judging -->
+<div id="judging" class="overlay hidden">
+  <div class="scope"><img id="judgeImg" alt=""><div class="scan"></div></div>
+  <div id="judgeLine" class="judge-line">Referee is squinting…</div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay hidden"><div id="resultBody" class="result"></div></div>
+
+<!-- post detail -->
+<div id="postModal" class="sheet hidden">
+  <div class="sheet-panel tall">
+    <button class="x" data-close>✕</button>
+    <div id="postBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<canvas id="confetti"></canvas>
+<script src="static/soflo-data.js"></script>
+<script src="static/local-backend.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
