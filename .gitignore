@@ -1,0 +1,9 @@
+.venv/
+data/
+.env
+certs/
+__pycache__/
+site/
+
+# private, not for the public repo
+docs/BUSINESS.md
